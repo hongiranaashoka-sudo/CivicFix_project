@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicFix | Welcome</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{min-height:100vh;background:linear-gradient(135deg,#071b3a,#174d80);display:flex;align-items:center;justify-content:center;padding:25px}
+.container{width:100%;max-width:950px;text-align:center;color:white}
+.logo{font-size:44px;font-weight:bold;margin-bottom:12px}
+.logo span{color:#42c8ff}
+.subtitle{color:#d3e6fa;margin-bottom:50px;font-size:16px}
+h1{font-size:30px;margin-bottom:12px}
+.description{color:#c4d9ef;margin-bottom:35px}
+.cards{display:flex;justify-content:center;gap:25px;flex-wrap:wrap}
+.card{background:white;color:#172b4d;width:340px;padding:38px 25px;border-radius:18px;box-shadow:0 12px 35px #0004;transition:.3s}
+.card:hover{transform:translateY(-8px)}
+.icon{font-size:55px;margin-bottom:20px}
+.card h2{margin-bottom:15px}
+.card p{color:#64748b;line-height:1.7;min-height:80px;margin-bottom:25px}
+.btn{display:inline-block;padding:14px 25px;background:#0879d1;color:white;text-decoration:none;border-radius:8px;font-weight:bold}
+.admin-btn{background:#102e55}
+footer{margin-top:45px;color:#c1d6eb;font-size:13px}
+@media(max-width:600px){.logo{font-size:36px}.card{width:100%}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="logo">Civic<span>Fix</span></div>
+<p class="subtitle">Smart Infrastructure Repair Intelligence and Verification System</p>
+
+<h1>Welcome to CivicFix</h1>
+<p class="description">Choose your dashboard to continue</p>
+
+<div class="cards">
+
+<div class="card">
+<div class="icon">👥</div>
+<h2>Citizen Dashboard</h2>
+<p>Report infrastructure problems, upload photos, track complaints and verify completed repairs.</p>
+<a href="{{ url_for('citizen') }}" class="btn">Continue as Citizen →</a>
+</div>
+
+<div class="card">
+<div class="icon">🛡️</div>
+<h2>Admin Dashboard</h2>
+<p>Manage complaints, update repair status, monitor recurring issues and verify repairs.</p>
+<a href="{{ url_for('login') }}" class="btn admin-btn">Continue as Admin →</a>
+</div>
+
+</div>
+
+<footer>© 2026 CivicFix | Building Better Communities Together</footer>
+
+</div>
+</body>
+</html>

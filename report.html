@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Report a Problem - CivicFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+
+<header>
+    <h1>Report a Civic Problem</h1>
+    <p>Help us identify and solve infrastructure problems.</p>
+</header>
+
+<main>
+
+    <form action="{{ url_for('submit') }}"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <label>Problem Type:</label>
+
+        <select name="problem_type" required>
+            <option value="">Select Problem</option>
+            <option value="Pothole">Pothole</option>
+            <option value="Damaged Road">Damaged Road</option>
+            <option value="Garbage">Garbage Accumulation</option>
+            <option value="Street Light">Street Light Problem</option>
+            <option value="Water Leakage">Water Leakage</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <br><br>
+
+        <label>Location / Area:</label>
+
+        <input type="text"
+               name="location"
+               placeholder="Enter street name or area"
+               required>
+
+        <br><br>
+
+        <label>Select Exact Problem Location on Map:</label>
+
+        <p>Click on the map to place a marker.</p>
+
+        <div id="map"></div>
+
+        <input type="hidden"
+               name="latitude"
+               id="latitude"
+               required>
+
+        <input type="hidden"
+               name="longitude"
+               id="longitude"
+               required>
+
+        <p id="map-message">
+            No location selected yet.
+        </p>
+
+        <br>
+
+        <label>Problem Description:</label>
+
+        <textarea name="description"
+                  rows="5"
+                  placeholder="Describe the problem..."
+                  required></textarea>
+
+        <br><br>
+
+        <label>Upload Problem Photo:</label>
+
+        <input type="file"
+               name="photo"
+               accept="image/*">
+
+        <br><br>
+
+        <button type="submit">Submit Complaint</button>
+
+    </form>
+
+    <p>
+        <a href="{{ url_for('home') }}">Back to Home</a>
+    </p>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const map = L.map('map').setView([12.9716, 77.5946], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let marker;
+
+    map.on('click', function(event) {
+
+        const lat = event.latlng.lat;
+        const lng = event.latlng.lng;
+
+        document.getElementById("latitude").value = lat;
+        document.getElementById("longitude").value = lng;
+
+        if (marker) {
+            map.removeLayer(marker);
+        }
+
+        marker = L.marker([lat, lng]).addTo(map);
+
+        document.getElementById("map-message").innerText =
+            "Selected location: " +
+            lat.toFixed(5) + ", " + lng.toFixed(5);
+    });
+</script>
+
+</body>
+</html>

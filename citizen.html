@@ -1,0 +1,970 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicFix - Citizen Dashboard</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: #f2f5fb;
+            color: #19334e;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 270px;
+            min-width: 270px;
+            background: #092d55;
+            color: white;
+            padding: 28px 18px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .brand {
+            padding: 8px 12px 28px;
+        }
+
+        .brand-icon {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .brand h2 {
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .brand p {
+            color: #d2e2f4;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .sidebar-menu a {
+            color: #e9f1fb;
+            text-decoration: none;
+            padding: 15px 13px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #edf4ff;
+            color: #123c70;
+            font-weight: bold;
+        }
+
+        .sidebar-bottom {
+            margin-top: 45px;
+            padding: 15px;
+            color: #d8e8f7;
+            text-align: center;
+            line-height: 1.6;
+            font-size: 13px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: 270px;
+            width: calc(100% - 270px);
+            padding: 25px 28px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h2 {
+            font-size: 24px;
+        }
+
+        .welcome {
+            color: #74849a;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .citizen-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+        }
+
+        .profile-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #dcecff;
+            color: #174b86;
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+        }
+
+        .citizen-profile small {
+            display: block;
+            color: #8290a3;
+            margin-top: 3px;
+        }
+
+        /* STATISTICS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            border-radius: 15px;
+            padding: 21px;
+            min-height: 145px;
+            box-shadow: 0 4px 15px rgba(30, 60, 100, 0.04);
+        }
+
+        .pending-card { background: #e2efff; }
+        .progress-card { background: #e0f7ed; }
+        .completed-card { background: #fff1d9; }
+        .reopened-card { background: #f0e8ff; }
+
+        .stat-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-icon {
+            background: white;
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .stat-heading h3 { font-size: 15px; }
+        .stat-heading p {
+            font-size: 12px;
+            color: #718097;
+            margin-top: 5px;
+        }
+
+        .stat-card h1 {
+            font-size: 29px;
+            margin-top: 16px;
+        }
+
+        /* GENERAL PANELS */
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(30, 60, 100, 0.05);
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .panel-heading h3 {
+            font-size: 19px;
+        }
+
+        .muted {
+            color: #77869a;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* BUTTONS */
+
+        .primary-btn {
+            display: inline-block;
+            background: #174b86;
+            color: white;
+            padding: 12px 19px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .primary-btn:hover { background: #0c345f; }
+
+        .secondary-btn {
+            display: inline-block;
+            background: #eaf2fc;
+            color: #174b86;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        /* REPORT FORM */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 17px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d9e1ec;
+            border-radius: 7px;
+            background: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #347dc0;
+        }
+
+        .form-group textarea {
+            min-height: 105px;
+            resize: vertical;
+        }
+
+        #reportMap {
+            width: 100%;
+            height: 300px;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        .map-help {
+            margin: 7px 0 10px;
+            color: #75849a;
+            font-size: 12px;
+        }
+
+        /* COMPLAINT CARDS */
+
+        .complaint-card {
+            border: 1px solid #e5eaf2;
+            border-radius: 11px;
+            padding: 18px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .complaint-info {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .complaint-info h3 {
+            font-size: 16px;
+            margin-bottom: 9px;
+        }
+
+        .complaint-info p {
+            color: #718097;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 5px;
+        }
+
+        .complaint-photo {
+            width: 125px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #fff1d9;
+            color: #9a6812;
+        }
+
+        .status.completed {
+            background: #e0f7ed;
+            color: #16845c;
+        }
+
+        .status.progress {
+            background: #e2efff;
+            color: #225b9a;
+        }
+
+        .status.reopened {
+            background: #ffe5e5;
+            color: #b33d3d;
+        }
+
+        .complaint-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 10px;
+            color: #77869a;
+            line-height: 1.7;
+        }
+
+        /* FLASH MESSAGE */
+
+        .flash-message {
+            background: #e0f7ed;
+            color: #176b4c;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #8290a3;
+            font-size: 12px;
+        }
+
+        @media(max-width: 1050px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 750px) {
+            .sidebar {
+                width: 75px;
+                min-width: 75px;
+                padding: 20px 8px;
+            }
+
+            .brand {
+                padding: 5px 0 20px;
+                text-align: center;
+            }
+
+            .brand h2,
+            .brand p,
+            .sidebar-menu span,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar-menu a {
+                justify-content: center;
+                font-size: 20px;
+                padding: 15px 5px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                width: calc(100% - 75px);
+                padding: 18px 12px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 9px;
+            }
+
+            .stat-card { padding: 13px; }
+            .stat-heading { gap: 7px; }
+            .stat-heading h3 { font-size: 13px; }
+        }
+
+        @media(max-width: 430px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- CITIZEN SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🏙️</div>
+            <h2>CivicFix</h2>
+            <p>Smart Infrastructure<br>Stronger City</p>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="#overview" class="active">⌂ <span>Overview</span></a>
+            <a href="#report-section">＋ <span>Report a Problem</span></a>
+            <a href="#my-complaints">▣ <span>My Complaints</span></a>
+            <a href="#live-map">📍 <span>Live Monitoring</span></a>
+            <a href="#civicmemory">◉ <span>CivicMemory</span></a>
+            <a href="#repairproof">🛡 <span>RepairProof</span></a>
+            <a href="{{ url_for('login') }}">⚙ <span>Admin Login</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            🌿<br>
+            Together for a cleaner and safer city.
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content" id="overview">
+
+        <header class="topbar">
+            <div>
+                <h2>Citizen Dashboard</h2>
+                <p class="welcome">Welcome to your CivicFix citizen portal.</p>
+            </div>
+
+            <div class="citizen-profile">
+                <div class="profile-circle">C</div>
+                <div>
+                    <strong>Citizen</strong>
+                    <small>Community Member</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card pending-card">
+                <div class="stat-heading">
+                    <span class="stat-icon">▣</span>
+                    <div>
+                        <h3>Total Reports</h3>
+                        <p>Submitted complaints</p>
+                    </div>
+                </div>
+                <h1>{{ complaints|length }}</h1>
+            </div>
+
+            <div class="stat-card progress-card">
+                <div class="stat-heading">
+                    <span class="stat-icon">⌛</span>
+                    <div>
+                        <h3>Under Repair</h3>
+                        <p>Being addressed</p>
+                    </div>
+                </div>
+                <h1>{{ complaints|selectattr('status', 'equalto', 'Under Repair')|list|length }}</h1>
+            </div>
+
+            <div class="stat-card completed-card">
+                <div class="stat-heading">
+                    <span class="stat-icon">✓</span>
+                    <div>
+                        <h3>Completed</h3>
+                        <p>Repairs completed</p>
+                    </div>
+                </div>
+                <h1>{{ complaints|selectattr('status', 'equalto', 'Completed')|list|length }}</h1>
+            </div>
+
+            <div class="stat-card reopened-card">
+                <div class="stat-heading">
+                    <span class="stat-icon">↻</span>
+                    <div>
+                        <h3>Reopened</h3>
+                        <p>Issues reappeared</p>
+                    </div>
+                </div>
+                <h1>{{ complaints|selectattr('status', 'equalto', 'Reopened')|list|length }}</h1>
+            </div>
+
+        </section>
+
+        <!-- QUICK ACTION -->
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Welcome to CivicFix 👋</h3>
+                    <p class="muted">Help improve your neighbourhood by reporting civic problems.</p>
+                </div>
+                <a href="#report-section" class="primary-btn">＋ Report an Issue</a>
+            </div>
+        </section>
+
+        <!-- REPORT A PROBLEM -->
+
+        <section class="panel" id="report-section">
+
+            <div class="panel-heading">
+                <h3>＋ Report a Problem</h3>
+            </div>
+
+            <p class="muted">
+                Submit a civic issue with its description, photograph and exact map location.
+            </p>
+
+            <br>
+
+            <form action="{{ url_for('submit') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Problem Type *</label>
+                        <select name="problem_type" required>
+                            <option value="">Select problem type</option>
+                            <option>Pothole</option>
+                            <option>Damaged Road</option>
+                            <option>Garbage</option>
+                            <option>Street Light</option>
+                            <option>Water Leakage</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location / Area *</label>
+                        <input type="text"
+                               name="location"
+                               placeholder="Enter area or landmark"
+                               required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Description *</label>
+                        <textarea name="description"
+                                  placeholder="Explain the problem..."
+                                  required></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Choose Exact Location on Map *</label>
+                        <p class="map-help">
+                            Click on the map to mark the problem location.
+                        </p>
+                        <div id="reportMap"></div>
+                    </div>
+
+                    <input type="hidden" name="latitude" id="latitude">
+                    <input type="hidden" name="longitude" id="longitude">
+
+                    <div class="form-group full">
+                        <label>Upload Problem Photograph</label>
+                        <input type="file"
+                               name="photo"
+                               accept=".jpg,.jpeg,.png,.webp,image/*">
+                    </div>
+
+                    <div class="form-group full">
+                        <button type="submit" class="primary-btn">
+                            Submit Complaint
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- MY COMPLAINTS -->
+
+        <section class="panel" id="my-complaints">
+
+            <div class="panel-heading">
+                <h3>▣ View Complaints</h3>
+                <span class="muted">{{ complaints|length }} reports</span>
+            </div>
+
+            <p class="muted">
+                Track the progress of complaints submitted through CivicFix.
+            </p>
+
+            <br>
+
+            {% for item in complaints %}
+
+            <div class="complaint-card">
+
+                <div class="complaint-info">
+
+                    <h3>#{{ item.id }} — {{ item.problem_type }}</h3>
+
+                    <p>📍 {{ item.location }}</p>
+
+                    <p>{{ item.description }}</p>
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        {% if item.status == 'Completed' %}
+                            <span class="status completed">Completed</span>
+                        {% elif item.status == 'Under Repair' %}
+                            <span class="status progress">Under Repair</span>
+                        {% elif item.status == 'Reopened' %}
+                            <span class="status reopened">Reopened</span>
+                        {% else %}
+                            <span class="status">Pending</span>
+                        {% endif %}
+                    </p>
+
+                    {% if item.photo %}
+                        <img class="complaint-photo"
+                             src="{{ url_for('static', filename='uploads/' + item.photo) }}"
+                             alt="Reported problem">
+                    {% endif %}
+
+                    {% if item.repeat_issue %}
+                        <p style="color:#b34b3e;">
+                            <strong>Repeated issue detected</strong>
+                        </p>
+                    {% endif %}
+
+                    {% if item.after_photo %}
+                        <p style="margin-top:10px;">
+                            <strong>After-repair photograph</strong>
+                        </p>
+                        <img class="complaint-photo"
+                             src="{{ url_for('static', filename='uploads/' + item.after_photo) }}"
+                             alt="After repair">
+                    {% endif %}
+
+                </div>
+
+                <div class="complaint-actions">
+
+                    {% if item.status == 'Completed' %}
+
+                    <form action="{{ url_for('report_reappearance', complaint_id=item.id) }}"
+                          method="POST"
+                          onsubmit="return confirm('Report that this problem has reappeared?');">
+
+                        <button type="submit" class="secondary-btn">
+                            Report Reappeared Issue
+                        </button>
+
+                    </form>
+
+                    {% elif item.status == 'Reopened' %}
+
+                        <span class="status reopened">Issue Reopened</span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No complaints yet</h3>
+                    <p>Submit your first civic complaint using the Report a Problem section.</p>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+        <!-- LIVE MONITORING -->
+
+        <section class="panel" id="live-map">
+
+            <div class="panel-heading">
+                <h3>📍 Live Infrastructure Map</h3>
+            </div>
+
+            <p class="muted">
+                View the locations of reported civic infrastructure problems.
+            </p>
+
+            <br>
+
+            <div id="complaintMap"
+                 style="height:350px; border-radius:10px;"></div>
+
+        </section>
+
+        <!-- CIVICMEMORY -->
+
+        <section class="panel" id="civicmemory">
+
+            <div class="panel-heading">
+                <h3>🧠 CivicMemory</h3>
+            </div>
+
+            <p class="muted">
+                CivicMemory helps identify recurring civic problems and repeated reports.
+                Administrators use this information to prioritize repairs.
+            </p>
+
+            <br>
+
+            <div style="background:#e4f6ed; padding:18px; border-radius:10px;">
+                <h3>Identify. Remember. Improve.</h3>
+                <p class="muted">
+                    Your reports contribute to identifying recurring infrastructure issues.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- REPAIRPROOF -->
+
+        <section class="panel" id="repairproof">
+
+            <div class="panel-heading">
+                <h3>🛡 RepairProof</h3>
+            </div>
+
+            <p class="muted">
+                Check repair photographs uploaded by administrators and see whether
+                completed repairs are being monitored for seven days.
+            </p>
+
+            <br>
+
+            {% for item in complaints %}
+
+                {% if item.status == 'Completed' or item.after_photo %}
+
+                    <div class="complaint-card">
+                        <div class="complaint-info">
+                            <h3>#{{ item.id }} — {{ item.problem_type }}</h3>
+                            <p>📍 {{ item.location }}</p>
+
+                            {% if item.after_photo %}
+                                <p><strong>Repair photograph:</strong></p>
+                                <img class="complaint-photo"
+                                     src="{{ url_for('static', filename='uploads/' + item.after_photo) }}"
+                                     alt="Repair proof">
+                            {% else %}
+                                <p>After-repair photograph has not been uploaded yet.</p>
+                            {% endif %}
+
+                            <p><strong>Monitoring:</strong>
+                                {{ item.monitoring_status }}
+                            </p>
+
+                            {% if item.reappeared %}
+                                <span class="status reopened">Problem Reappeared</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <p class="empty-state">No repair updates available yet.</p>
+
+            {% endfor %}
+
+        </section>
+
+        <footer class="footer">
+            CivicFix © 2026<br>
+            Building Better Communities Together.
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    // COMPLAINT DATA FROM FLASK
+    const complaints = {{ complaints | tojson }};
+
+    // REPORT LOCATION MAP
+    const reportMap = L.map('reportMap').setView(
+        [12.9716, 77.5946], 12
+    );
+
+    L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(reportMap);
+
+    let reportMarker = null;
+
+    reportMap.on('click', function(event) {
+
+        const lat = event.latlng.lat;
+        const lng = event.latlng.lng;
+
+        document.getElementById('latitude').value = lat;
+        document.getElementById('longitude').value = lng;
+
+        if (reportMarker) {
+            reportMap.removeLayer(reportMarker);
+        }
+
+        reportMarker = L.marker([lat, lng])
+            .addTo(reportMap)
+            .bindPopup('Selected complaint location')
+            .openPopup();
+    });
+
+    // LIVE COMPLAINT MAP
+    const complaintMap = L.map('complaintMap').setView(
+        [12.9716, 77.5946], 12
+    );
+
+    L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(complaintMap);
+
+    complaints.forEach(function(item) {
+
+        if (item.latitude !== null && item.longitude !== null) {
+
+            let markerColor = '#df3543';
+
+            if (item.status === 'Under Repair') {
+                markerColor = '#f2a126';
+            }
+
+            if (item.status === 'Completed') {
+                markerColor = '#20ae75';
+            }
+
+            L.circleMarker(
+                [Number(item.latitude), Number(item.longitude)],
+                {
+                    radius: 8,
+                    color: markerColor,
+                    fillColor: markerColor,
+                    fillOpacity: 0.85
+                }
+            )
+            .addTo(complaintMap)
+            .bindPopup(
+                '<b>' + item.problem_type + '</b><br>' +
+                item.location + '<br>' +
+                item.status
+            );
+        }
+    });
+
+    // FIX MAP SIZE WHEN OPENING ITS SECTION
+    document.querySelectorAll('.sidebar-menu a[href^="#"]').forEach(
+        function(link) {
+            link.addEventListener('click', function() {
+                setTimeout(function() {
+                    reportMap.invalidateSize();
+                    complaintMap.invalidateSize();
+                }, 250);
+            });
+        }
+    );
+</script>
+
+</body>
+</html>

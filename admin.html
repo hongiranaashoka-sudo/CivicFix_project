@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicFix | Admin Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f1f5f9;color:#172b4d}
+.sidebar{position:fixed;left:0;top:0;width:235px;height:100vh;background:#102746;color:white;padding:25px 16px}
+.brand{font-size:27px;font-weight:bold;margin-bottom:35px}
+.brand span{color:#43c6ff}
+.sidebar a{display:block;color:#d9e6f5;text-decoration:none;padding:13px 14px;border-radius:8px;margin:7px 0}
+.sidebar a:hover{background:#24466d}
+.main{margin-left:235px;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:15px;flex-wrap:wrap}
+.topbar h1{font-size:27px}
+.admin-label{background:white;padding:12px 18px;border-radius:9px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:30px}
+.stat,.panel,.camera-card,.complaint{background:white;border-radius:12px;padding:20px;box-shadow:0 3px 12px #0f172a0c}
+.stat p{color:#64748b;margin-bottom:12px}
+.stat h2{font-size:28px}
+section{margin-bottom:32px;scroll-margin-top:20px}
+.section-title{font-size:22px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+label{display:block;font-weight:bold;font-size:13px;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;background:white}
+textarea{min-height:75px;resize:vertical}
+button,.btn{border:0;border-radius:7px;padding:11px 15px;background:#0879d1;color:white;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;margin-top:12px}
+button:hover,.btn:hover{opacity:.88}
+.dark{background:#102746}
+.green{background:#16834b}
+.red{background:#c0392b}
+.orange{background:#d97706}
+.camera-card{margin-bottom:16px}
+.media{width:100%;max-height:270px;object-fit:contain;background:#e2e8f0;border-radius:8px;margin:12px 0}
+.meta{color:#64748b;font-size:13px;line-height:1.8}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;background:#fff0c2;color:#865900;font-size:12px;font-weight:bold;margin:8px 0}
+.status.approved{background:#dcfce7;color:#166534}
+.status.rejected{background:#fee2e2;color:#991b1b}
+.complaint{margin-bottom:15px}
+.complaint img{max-width:220px;max-height:150px;object-fit:cover;border-radius:7px;margin:10px 0}
+.inline-form{display:inline-block;margin-right:5px}
+.flash{padding:12px;background:#dbeafe;color:#1e40af;border-radius:8px;margin-bottom:15px}
+.small{font-size:13px;color:#64748b}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:650px){.sidebar{position:relative;width:100%;height:auto}.main{margin:0;padding:16px}.sidebar a{display:inline-block}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">Civic<span>Fix</span></div>
+    <a href="#overview">Overview</a>
+    <a href="#civicvision">CivicVision Cameras</a>
+    <a href="#detections">Camera Detections</a>
+    <a href="#complaints">Complaints</a>
+    <a href="#civicmemory">CivicMemory</a>
+    <a href="#repairproof">RepairProof</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</aside>
+
+<main class="main">
+
+<div class="topbar">
+    <div>
+        <h1>Admin Dashboard</h1>
+        <p class="small">Smart Infrastructure Monitoring and Management</p>
+    </div>
+    <div class="admin-label">🛡️ Administrator</div>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+    {% for message in messages %}
+        <div class="flash">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+{% endwith %}
+
+<section id="overview">
+<h2 class="section-title">Dashboard Overview</h2>
+
+<div class="stats">
+    <div class="stat">
+        <p>Total Complaints</p>
+        <h2>{{ complaints|length }}</h2>
+    </div>
+    <div class="stat">
+        <p>Pending</p>
+        <h2>{{ complaints|selectattr('status','equalto','Pending')|list|length }}</h2>
+    </div>
+    <div class="stat">
+        <p>Under Repair</p>
+        <h2>{{ complaints|selectattr('status','equalto','Under Repair')|list|length }}</h2>
+    </div>
+    <div class="stat">
+        <p>Completed</p>
+        <h2>{{ complaints|selectattr('status','equalto','Completed')|list|length }}</h2>
+    </div>
+</div>
+</section>
+
+
+<!-- CIVICVISION CAMERA UPLOAD -->
+
+<section id="civicvision">
+<h2 class="section-title">📷 CivicVision – Camera Monitoring</h2>
+<p class="small">Receive road images and recorded footage from vehicle cameras and authorised traffic CCTV sources.</p>
+
+<div class="grid">
+
+<div class="panel">
+<h3>🚗 Vehicle Camera Upload</h3>
+<form action="{{ url_for('camera_upload') }}" method="POST" enctype="multipart/form-data">
+
+<input type="hidden" name="source" value="Vehicle Camera">
+
+<label>Vehicle Camera ID</label>
+<input type="text" name="camera_id" placeholder="Example: CAR-CAM-001" required>
+
+<label>Road Location</label>
+<input type="text" name="location" placeholder="Example: RR Nagar, Bengaluru" required>
+
+<label>Possible Road Issue</label>
+<select name="issue_type" required>
+<option value="">Select issue</option>
+<option>Pothole</option>
+<option>Damaged Road</option>
+<option>Garbage</option>
+<option>Water Leakage</option>
+<option>Road Obstruction</option>
+<option>Damaged Streetlight</option>
+<option>Other</option>
+</select>
+
+<label>Description</label>
+<textarea name="description" placeholder="Describe what the camera captured"></textarea>
+
+<label>Upload Camera Image or Video</label>
+<input type="file" name="media" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-msvideo" required>
+
+<label>Latitude (optional)</label>
+<input type="number" step="any" name="latitude" placeholder="GPS latitude">
+
+<label>Longitude (optional)</label>
+<input type="number" step="any" name="longitude" placeholder="GPS longitude">
+
+<button type="submit">Send Vehicle Camera Footage</button>
+</form>
+</div>
+
+
+<div class="panel">
+<h3>📹 Traffic CCTV Upload</h3>
+<form action="{{ url_for('camera_upload') }}" method="POST" enctype="multipart/form-data">
+
+<input type="hidden" name="source" value="Traffic CCTV">
+
+<label>CCTV Camera ID</label>
+<input type="text" name="camera_id" placeholder="Example: CCTV-BLR-001" required>
+
+<label>Camera Location</label>
+<input type="text" name="location" placeholder="Example: RR Nagar Main Road" required>
+
+<label>Possible Road Issue</label>
+<select name="issue_type" required>
+<option value="">Select issue</option>
+<option>Pothole</option>
+<option>Damaged Road</option>
+<option>Garbage</option>
+<option>Water Leakage</option>
+<option>Road Obstruction</option>
+<option>Damaged Streetlight</option>
+<option>Other</option>
+</select>
+
+<label>Description</label>
+<textarea name="description" placeholder="Describe what the CCTV captured"></textarea>
+
+<label>Upload CCTV Image or Video</label>
+<input type="file" name="media" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-msvideo" required>
+
+<label>Latitude (optional)</label>
+<input type="number" step="any" name="latitude" placeholder="Camera latitude">
+
+<label>Longitude (optional)</label>
+<input type="number" step="any" name="longitude" placeholder="Camera longitude">
+
+<button class="dark" type="submit">Send CCTV Footage</button>
+</form>
+</div>
+
+</div>
+</section>
+
+
+<!-- CAMERA DETECTIONS -->
+
+<section id="detections">
+<h2 class="section-title">🔍 Camera Detections & Verification</h2>
+
+{% if camera_detections %}
+    {% for item in camera_detections %}
+    <div class="camera-card">
+
+        <h3>Detection #{{ item.id }} – {{ item.issue_type }}</h3>
+
+        <p class="meta">
+            Source: {{ item.source }}<br>
+            Camera ID: {{ item.camera_id }}<br>
+            Location: {{ item.location }}<br>
+            Received: {{ item.created_at }}<br>
+            {% if item.latitude and item.longitude %}
+            GPS: {{ item.latitude }}, {{ item.longitude }}<br>
+            {% endif %}
+            Description: {{ item.description or 'No description provided' }}
+        </p>
+
+        <span class="status
+        {% if item.status == 'Approved' %}approved
+        {% elif item.status == 'Rejected' %}rejected
+        {% endif %}">
+            {{ item.status }}
+        </span>
+
+        {% if item.media_type == 'image' %}
+            <img class="media"
+                 src="{{ url_for('static', filename='camera_uploads/' + item.media_file) }}"
+                 alt="Camera image">
+        {% else %}
+            <video class="media" controls>
+                <source src="{{ url_for('static', filename='camera_uploads/' + item.media_file) }}">
+                Your browser does not support video playback.
+            </video>
+        {% endif %}
+
+        {% if item.status == 'Awaiting Review' %}
+        <form class="inline-form" method="POST"
+              action="{{ url_for('approve_detection', detection_id=item.id) }}"
+              onsubmit="return confirm('Approve this detection and create a complaint?')">
+            <button class="green" type="submit">Approve & Create Complaint</button>
+        </form>
+
+        <form class="inline-form" method="POST"
+              action="{{ url_for('reject_detection', detection_id=item.id) }}"
+              onsubmit="return confirm('Reject this detection?')">
+            <button class="red" type="submit">Reject</button>
+        </form>
+        {% endif %}
+
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="panel">
+        No camera footage received yet. Upload a vehicle camera or CCTV image to begin.
+    </div>
+{% endif %}
+</section>
+
+
+<!-- COMPLAINTS -->
+
+<section id="complaints">
+<h2 class="section-title">📋 Manage Complaints</h2>
+
+{% if complaints %}
+    {% for item in complaints %}
+    <div class="complaint">
+        <h3>Complaint #{{ item.id }} – {{ item.problem_type }}</h3>
+        <p class="meta">
+            Location: {{ item.location }}<br>
+            Description: {{ item.description }}<br>
+            Status: <strong>{{ item.status }}</strong><br>
+            CivicMemory: {% if item.repeat_issue %}Repeated location and issue{% else %}No matching previous location entry{% endif %}<br>
+            RepairProof: {{ item.monitoring_status }}
+        </p>
+
+        {% if item.photo %}
+        <img src="{{ url_for('static', filename='uploads/' + item.photo) }}" alt="Before repair">
+        {% endif %}
+
+        {% if item.after_photo %}
+        <p class="small">After-repair photo:</p>
+        <img src="{{ url_for('static', filename='uploads/' + item.after_photo) }}" alt="After repair">
+        {% endif %}
+
+        <form class="inline-form" method="POST"
+              action="{{ url_for('update_status', complaint_id=item.id) }}">
+            <select name="status">
+                <option value="Pending" {% if item.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Under Repair" {% if item.status == 'Under Repair' %}selected{% endif %}>Under Repair</option>
+                <option value="Completed" {% if item.status == 'Completed' %}selected{% endif %}>Completed</option>
+            </select>
+            <button type="submit">Update Status</button>
+        </form>
+
+        <form class="inline-form" method="POST"
+              enctype="multipart/form-data"
+              action="{{ url_for('upload_proof', complaint_id=item.id) }}">
+            <input type="file" name="after_photo" accept="image/*" required>
+            <button class="green" type="submit">Upload Repair Proof</button>
+        </form>
+
+        <form class="inline-form" method="POST"
+              action="{{ url_for('delete_complaint', complaint_id=item.id) }}"
+              onsubmit="return confirm('Delete this complaint?')">
+            <button class="red" type="submit">Delete</button>
+        </form>
+
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="panel">No complaints have been submitted yet.</div>
+{% endif %}
+</section>
+
+
+<!-- CIVICMEMORY -->
+
+<section id="civicmemory">
+<h2 class="section-title">🧠 CivicMemory – Recurring Issues</h2>
+
+<div class="panel">
+{% if repeat_summary %}
+    {% for item in repeat_summary %}
+    <p>
+        <strong>{{ item.problem_type }}</strong> at {{ item.location }}
+        – {{ item.total }} reports
+    </p>
+    <hr style="margin:12px 0;border:0;border-top:1px solid #e2e8f0">
+    {% endfor %}
+{% else %}
+    No repeated exact location and issue combinations found yet.
+{% endif %}
+</div>
+</section>
+
+
+<!-- REPAIRPROOF -->
+
+<section id="repairproof">
+<h2 class="section-title">🛠 RepairProof – Repair Monitoring</h2>
+<div class="panel">
+<p>When an admin marks a complaint as Completed, CivicFix starts a seven-day monitoring period.</p>
+<p style="margin-top:10px">Citizens can report if the same problem appears again. An admin can upload an after-repair photograph as evidence.</p>
+</div>
+</section>
+
+</main>
+</body>
+</html>

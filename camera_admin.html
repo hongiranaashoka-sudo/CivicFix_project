@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicFix - Camera Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f4;
+            color: #26352d;
+        }
+
+        header {
+            background: #123d2b;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 26px;
+        }
+
+        nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #a9e8bd;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .intro h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .section h2 {
+            color: #174c35;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 14px 0 7px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd5cf;
+            border-radius: 6px;
+            background: white;
+        }
+
+        button {
+            background: #176b43;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #105333;
+        }
+
+        .flash {
+            background: #e2f5e9;
+            color: #176b43;
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e5eae7;
+            text-align: left;
+        }
+
+        th {
+            background: #e8f2ec;
+            color: #174c35;
+        }
+
+        .empty {
+            color: #777;
+            padding: 15px 0;
+        }
+
+        .note {
+            background: #fff7df;
+            color: #795a12;
+            border-left: 4px solid #e3b341;
+            padding: 13px;
+            border-radius: 5px;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        footer {
+            background: #123d2b;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            margin-top: 40px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>CivicFix Camera Management</h1>
+
+    <nav>
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('admin') }}">Admin Dashboard</a>
+        <a href="{{ url_for('camera_admin') }}">Camera Management</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <div class="intro">
+        <h2>Camera Management</h2>
+        <p>Register car cameras and CCTV cameras and upload recorded footage.</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- REGISTER CAMERA -->
+
+    <div class="section">
+
+        <h2>Register New Camera</h2>
+
+        <form action="{{ url_for('register_camera') }}" method="POST">
+
+            <label>Camera Type</label>
+
+            <select name="camera_type" required>
+                <option value="">Select Camera Type</option>
+                <option value="Car Camera">Car Camera</option>
+                <option value="CCTV Camera">CCTV Camera</option>
+            </select>
+
+            <label>Camera ID</label>
+
+            <input
+                type="text"
+                name="camera_id"
+                placeholder="Example: CAR001 or CCTV001"
+                required
+            >
+
+            <label>Camera Location</label>
+
+            <input
+                type="text"
+                name="location"
+                placeholder="Enter camera location"
+                required
+            >
+
+            <button type="submit">Register Camera</button>
+
+        </form>
+
+    </div>
+
+
+    <!-- REGISTERED CAMERAS -->
+
+    <div class="section">
+
+        <h2>Registered Cameras</h2>
+
+        {% if cameras %}
+
+        <div class="table-wrap">
+
+            <table>
+
+                <tr>
+                    <th>Camera ID</th>
+                    <th>Camera Type</th>
+                    <th>Location</th>
+                    <th>Registration Date</th>
+                </tr>
+
+                {% for camera in cameras %}
+
+                <tr>
+                    <td>{{ camera.camera_id }}</td>
+                    <td>{{ camera.camera_type }}</td>
+                    <td>{{ camera.location }}</td>
+                    <td>{{ camera.registered_at }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <p class="empty">No cameras registered yet.</p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- CAMERA FOOTAGE UPLOAD -->
+
+    <div class="section">
+
+        <h2>Upload Camera Footage</h2>
+
+        <form action="{{ url_for('camera_upload') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <label>Select Registered Camera</label>
+
+            <select name="camera_id" required>
+
+                <option value="">Select Camera</option>
+
+                {% for camera in cameras %}
+
+                <option value="{{ camera.camera_id }}">
+                    {{ camera.camera_id }} - {{ camera.camera_type }} - {{ camera.location }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <label>Select Video Footage</label>
+
+            <input
+                type="file"
+                name="camera_video"
+                accept=".mp4,.avi,.mov,.mkv"
+                required
+            >
+
+            <button type="submit">Upload Footage</button>
+
+        </form>
+
+        <div class="note">
+            <strong>Note:</strong> This feature uploads recorded camera footage.
+            Actual live camera connectivity and automatic AI-based road damage
+            detection are separate implementation steps.
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 CivicFix | Smart Infrastructure Repair Intelligence and Verification System</p>
+</footer>
+
+</body>
+</html>

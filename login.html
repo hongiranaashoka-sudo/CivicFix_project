@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CivicFix - Admin Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #092d55, #17669a);
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 40px 35px;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 55px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #123e68;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .login-container h2 {
+            color: #18324d;
+            font-size: 21px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #34465e;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5deea;
+            border-radius: 7px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #17669a;
+            box-shadow: 0 0 4px rgba(23,102,154,0.25);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #174b86;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .login-btn:hover {
+            background: #0d345f;
+        }
+
+        .error-message {
+            background: #ffe8e8;
+            color: #b42318;
+            padding: 11px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .demo-details {
+            margin-top: 22px;
+            padding: 13px;
+            background: #eef5fc;
+            border-radius: 8px;
+            color: #52677e;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .footer a {
+            color: #17669a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo">🏙️</div>
+
+        <h1>CivicFix</h1>
+
+        <p class="subtitle">
+            Smart Infrastructure Repair Intelligence and Verification System
+        </p>
+
+        <h2>Admin Login</h2>
+
+        <p class="subtitle">
+            Login to manage civic complaints and monitor repairs.
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="error-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-btn">
+                Login to Dashboard
+            </button>
+
+        </form>
+
+        <div class="demo-details">
+            <strong>Demo Login Details</strong><br>
+            Username: admin<br>
+            Password: civicfix123
+        </div>
+
+        <div class="footer">
+            CivicFix © 2026<br><br>
+            Smart Cities. Better Communities.
+        </div>
+
+    </div>
+
+</body>
+</html>

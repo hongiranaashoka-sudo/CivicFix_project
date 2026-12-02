@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Complaints - CivicFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Citizen Complaint Tracking</h1>
+    <p>View submitted civic problems and their current status.</p>
+</header>
+
+<main>
+
+    <p>
+        <a class="button" href="{{ url_for('home') }}">Home</a>
+        <a class="button" href="{{ url_for('report') }}">Report New Problem</a>
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="success-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if complaints %}
+
+        {% for complaint in complaints %}
+
+            <div class="complaint-card">
+
+                <h2>Complaint #{{ complaint.id }}</h2>
+
+                <p>
+                    <strong>Problem:</strong>
+                    {{ complaint.problem_type }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ complaint.location }}
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    {{ complaint.description }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status">{{ complaint.status }}</span>
+                </p>
+
+                {% if complaint.repeat_issue %}
+                    <p class="warning">
+                        Repeat issue detected at this location!
+                    </p>
+                {% endif %}
+
+                {% if complaint.photo %}
+                    <h4>Before Repair Photo</h4>
+
+                    <img class="complaint-image"
+                         src="{{ url_for('static',
+                         filename='uploads/' + complaint.photo) }}">
+                {% endif %}
+
+                {% if complaint.after_photo %}
+                    <h4>After Repair Photo</h4>
+
+                    <img class="complaint-image"
+                         src="{{ url_for('static',
+                         filename='uploads/' + complaint.after_photo) }}">
+                {% endif %}
+
+                {% if complaint.status == "Completed" %}
+
+                    <form action="{{ url_for(
+                        'report_reappearance',
+                        complaint_id=complaint.id
+                    ) }}" method="POST">
+
+                        <button type="submit">
+                            Report Problem Reappeared
+                        </button>
+
+                    </form>
+
+                {% elif complaint.status == "Reopened" %}
+
+                    <p class="warning">
+                        This complaint has been reopened because
+                        the problem reappeared.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <h3>No complaints submitted yet.</h3>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>
